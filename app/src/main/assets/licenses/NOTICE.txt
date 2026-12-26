@@ -1,0 +1,4 @@
+Veyr Android interface port.
+Material Symbols Rounded: unchanged glyph outlines from the Linux Veyr bundled variable font; subset to required Unicode glyphs and instantiated at the original rounded default axes (FILL=0/1). Apache-2.0.
+Google Sans Flex: original static fonts plus veyr-title.ttf, a static instance of Linux Veyr GoogleSansFlex.ttf (wght 700, wdth 25, ROND 100, GRAD 100, opsz 18, slnt 0); SIL OFL 1.1.
+CookieProfile coefficients derived from Linux Veyr MediaArtSurface.qml / MaterialShapeData.js / MaterialShapes.js; Apache-2.0 Material Shapes and MIT Dux / DCommon notices included.

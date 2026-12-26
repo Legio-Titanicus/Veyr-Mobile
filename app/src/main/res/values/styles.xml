@@ -1,0 +1,14 @@
+<resources>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowSplashScreenBackground">#141218</item>
+        <item name="android:windowBackground">#141218</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">#D0BCFF</item>
+    </style>
+    <style name="VeyrSheetMotion">
+        <item name="android:windowEnterAnimation">@anim/veyr_rise</item>
+        <item name="android:windowExitAnimation">@anim/veyr_sink</item>
+    </style>
+</resources>

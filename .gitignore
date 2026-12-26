@@ -1,0 +1,12 @@
+.gradle/
+build/
+build-native/
+app/build/
+local.properties
+*.keystore
+*.jks
+
+/dist/
+/AGENTS.md
+.env*
+__pycache__/

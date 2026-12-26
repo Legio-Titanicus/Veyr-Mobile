@@ -1,0 +1,58 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.1.0"
+      - name: Test and build
+        run: |
+          ./tests/run-palette.sh
+          ./tests/run-buffer.sh
+          ./tests/run-fragment-timeline.sh
+          src=app/src/main/java/tessych/veyr/mobile
+          javac -d /tmp/checks "$src"/{OnlineError,I18n,DragLimit}.java tests/{OnlineError,DragLimit}Test.java
+          java -cp /tmp/checks tessych.veyr.mobile.OnlineErrorTest
+          java -cp /tmp/checks tessych.veyr.mobile.DragLimitTest
+          ./build-native.sh
+          mkdir -p dist
+          cp build-native/Veyr-Android-debug.apk dist/
+      - run: cd dist && sha256sum Veyr-Android-debug.apk > Veyr-Android-debug.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Veyr-Android-debug.apk-build
+          path: |
+            dist/Veyr-Android-debug.apk
+            dist/Veyr-Android-debug.apk.sha256
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Veyr-Android-debug.apk-build
+      - run: gh release create "$GITHUB_REF_NAME" Veyr-Android-debug.apk Veyr-Android-debug.apk.sha256 --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
