@@ -1,0 +1,54 @@
+name: Veyr
+options:
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Veyr:
+    type: application
+    platform: iOS
+    sources:
+      - path: Veyr
+      # Fonts and licences are shared with the Android app, not copied.
+      - path: ../app/src/main/assets/fonts
+        type: folder
+        buildPhase: resources
+      - path: ../app/src/main/assets/licenses
+        type: folder
+        buildPhase: resources
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: Veyr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ru]
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tessych.veyr.ios
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  VeyrTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [VeyrTests]
+    dependencies:
+      - target: Veyr
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+schemes:
+  Veyr:
+    build:
+      targets:
+        Veyr: all
+    test:
+      targets: [VeyrTests]

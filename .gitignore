@@ -10,3 +10,6 @@ local.properties
 /AGENTS.md
 .env*
 __pycache__/
+
+/ios/build/
+/ios/*.xcodeproj/

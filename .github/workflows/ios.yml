@@ -1,0 +1,60 @@
+name: iOS
+on:
+  push:
+    branches: [ios]
+    tags: ['ios-v*']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - name: Test
+        run: |
+          cd ios
+          xcodegen generate
+          device=$(xcrun simctl list devices available | grep -m1 'iPhone SE' | grep -oE '[0-9A-F-]{36}')
+          echo "SIMULATOR=$device" >> "$GITHUB_ENV"
+          xcodebuild test -project Veyr.xcodeproj -scheme Veyr -destination "id=$device" \
+            -derivedDataPath build/test CODE_SIGNING_ALLOWED=NO
+      - name: Screenshot
+        run: |
+          xcrun simctl boot "$SIMULATOR" || true
+          xcrun simctl bootstatus "$SIMULATOR"
+          xcrun simctl install "$SIMULATOR" ios/build/test/Build/Products/Debug-iphonesimulator/Veyr.app
+          xcrun simctl launch "$SIMULATOR" tessych.veyr.ios
+          sleep 5
+          xcrun simctl io "$SIMULATOR" screenshot screenshot.png
+      - name: Build ipa
+        run: ./ios/build-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Veyr-ipa
+          path: ios/build/Veyr.ipa
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshot.png
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ios-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Veyr-ipa
+      - run: gh release create "$GITHUB_REF_NAME" Veyr.ipa --verify-tag --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
